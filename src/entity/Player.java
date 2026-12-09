@@ -14,7 +14,7 @@ public class Player extends Entity{
 
     public final int screenX;
     public final int screenY;
-
+    int keys = 0;
     public Player(GamePanel gp, KeyHandler keyH){
         this.gp = gp;
         this.keyH = keyH;
@@ -23,10 +23,12 @@ public class Player extends Entity{
         screenY = gp.screenHeight/2 - (gp.tileSize/2);
 
         solidArea = new Rectangle();
-        solidArea.x = 12*2 + 12;
-        solidArea.y = (16*2) + 22;
-        solidArea.width = 10*2 + 5;
-        solidArea.height = 9*2 + 5;
+        solidArea.x = 8;
+        solidArea.y = 16;
+        solidAreaDefaultX = solidArea.x; // snapshotting the default vals since we'll change them later
+        solidAreaDefaultY = solidArea.y;
+        solidArea.width = 32;
+        solidArea.height = 32;
 
         setDefaultValues();
         getPlayerImage();
@@ -41,21 +43,17 @@ public class Player extends Entity{
 
     public void getPlayerImage(){
         try {
-            up1 = ImageIO.read(getClass().getResourceAsStream("/player/red_up_1.png"));
-            up2 = ImageIO.read(getClass().getResourceAsStream("/player/red_up_2.png"));
-            up3 = ImageIO.read(getClass().getResourceAsStream("/player/red_up_3.png"));
+            up1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_up_1.png"));
+            up2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_up_2.png"));
 
-            down1 = ImageIO.read(getClass().getResourceAsStream("/player/red_down_1.png"));
-            down2 = ImageIO.read(getClass().getResourceAsStream("/player/red_down_2.png"));
-            down3 = ImageIO.read(getClass().getResourceAsStream("/player/red_down_3.png"));
+            down1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_down_1.png"));
+            down2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_down_2.png"));
 
-            left1 = ImageIO.read(getClass().getResourceAsStream("/player/red_left_1.png"));
-            left2 = ImageIO.read(getClass().getResourceAsStream("/player/red_left_2.png"));
-            left3 = ImageIO.read(getClass().getResourceAsStream("/player/red_left_3.png"));
+            left1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_left_1.png"));
+            left2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_left_2.png"));
 
-            right1 = ImageIO.read(getClass().getResourceAsStream("/player/red_right_1.png"));
-            right2 = ImageIO.read(getClass().getResourceAsStream("/player/red_right_2.png"));
-            right3 = ImageIO.read(getClass().getResourceAsStream("/player/red_right_3.png"));
+            right1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_right_1.png"));
+            right2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_right_2.png"));
 
 
         }catch (IOException e){
@@ -80,12 +78,21 @@ public class Player extends Entity{
             else if (keyH.rightPressed){
                 direction = "right";
             }
+            if (keyH.fastForward) {
+                speed = 15;
+            }else {
+                speed = 4;
+            }
+
 
 
             // CHECK TILE COLLISION
             collisionOn = false;
             gp.cChecker.checkTile(this);
 
+            // CHECK OBJECT COLLISION
+            int objIndex = gp.cChecker.checkObject(this, true);
+            objEvent(objIndex);
             // IF COLLISION IS FALSE THE PLAYER CAN MOVE
             if (collisionOn == false) {
                 switch (direction) {
@@ -111,8 +118,6 @@ public class Player extends Entity{
                 if (spriteNum == 1) {
                     spriteNum = 2;
                 }else if (spriteNum == 2) {
-                    spriteNum = 3;
-                }else if (spriteNum == 3){
                     spriteNum = 1;
                 }
                 spriteCounter = 0;
@@ -126,6 +131,28 @@ public class Player extends Entity{
 
         // this update method is called 60 per seconds so we change the sprite every frameAmount
 
+    }
+
+    public void objEvent(int i){
+        if (i != -1) {
+            String objName = gp.objs[i].name;
+            switch (objName) {
+                case "Key":
+                    keys++;
+                    gp.objs[i] = null;
+                    System.out.println("Keys: " + keys);
+                    break;
+                case "Door":
+                    if (keys > 0) {
+                        gp.objs[i] = null;
+                        keys--;
+                        System.out.println("Keys: " + keys);
+                    }
+                    break;
+                case "Chest":
+                    break;
+            }
+        }
     }
 
     public void draw(Graphics2D g2){
@@ -142,9 +169,6 @@ public class Player extends Entity{
                 if (spriteNum == 2){
                     image = up2;
                 }
-                if (spriteNum == 3){
-                    image = up3;
-                }
                 break;
             case "down":
                 if (spriteNum == 1) {
@@ -153,9 +177,6 @@ public class Player extends Entity{
                 if (spriteNum == 2){
                     image = down2;
                 }
-                if (spriteNum == 3){
-                    image = down3;
-                }
                 break;
             case "left":
                 if (spriteNum == 1) {
@@ -163,9 +184,6 @@ public class Player extends Entity{
                 }
                 if (spriteNum == 2){
                     image = left2;
-                }
-                if (spriteNum == 3){
-                    image = left3;
                 }
                 break;
 
@@ -176,13 +194,12 @@ public class Player extends Entity{
                 if (spriteNum == 2){
                     image = right2;
                 }
-                if (spriteNum == 3){
-                    image = right3;
-                }
                 break;
         };
 
-        g2.drawImage(image,screenX,screenY,gp.tileSize*2,gp.tileSize*2,null);
+        g2.drawImage(image,screenX,screenY,gp.tileSize,gp.tileSize,null);
         //g2.fillRect(screenX + solidArea.x,screenY + solidArea.y,solidArea.width,solidArea.height);
     }
+
+
 }

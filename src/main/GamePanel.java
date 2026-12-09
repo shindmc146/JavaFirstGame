@@ -40,9 +40,10 @@ public class GamePanel extends JPanel implements Runnable{
     TileManager tileM = new TileManager(this);
     Thread gameThread; // To draw the stuff
     KeyHandler keyH = new KeyHandler(); // KeyHandler
+    public AssetSetter aSetter = new AssetSetter(this);
     public Player player = new Player(this, keyH);
     public CollisionChecker cChecker = new CollisionChecker(this);
-    public SuperObject objs[] = new SuperObject[10];
+    public SuperObject objs[] = new SuperObject[10]; // this only means we can display up to 10 objects at the same time
 
     public GamePanel(){
         // Setting the sizes of this class/Jpanel
@@ -52,6 +53,11 @@ public class GamePanel extends JPanel implements Runnable{
         this.addKeyListener(keyH); // Give the listener to the screen
         this.setFocusable(true); // This so it can receive inputs from the listener
 
+    }
+
+
+    public void setupGame(){
+        aSetter.setObject();
     }
 
 
@@ -154,6 +160,12 @@ public class GamePanel extends JPanel implements Runnable{
         Graphics2D g2 = (Graphics2D) g;
         // Important for the tiles to draw before the player
         tileM.draw(g2);
+
+        for (SuperObject o: objs) {
+            if (o != null) {
+                o.draw(g2, this);
+            }
+        }
         player.draw(g2);
         g2.dispose(); // good practice to save memory
     }

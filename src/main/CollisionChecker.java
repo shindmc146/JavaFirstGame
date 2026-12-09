@@ -1,6 +1,7 @@
 package main;
 
 import entity.Entity;
+import object.SuperObject;
 
 public class CollisionChecker {
     GamePanel gp;
@@ -56,6 +57,78 @@ public class CollisionChecker {
                 }
                 break;
         }
+    }
+
+    public int checkObject(Entity entity, boolean player){
+        int index = -1;
+
+        for (int i = 0; i < gp.objs.length; i++) {
+            SuperObject cObject = gp.objs[i];
+            if (cObject != null) {
+                // Get entity's solid area position
+                entity.solidArea.x = entity.worldX + entity.solidArea.x;
+                entity.solidArea.y = entity.worldY + entity.solidArea.y;
+
+                // Get the object's solid area position
+
+                cObject.solidArea.x = cObject.worldX + cObject.solidArea.x;
+                cObject.solidArea.y = cObject.worldY + cObject.solidArea.y;
+
+                switch (entity.direction){
+                    case "up":
+                        entity.solidArea.y -= entity.speed;
+                        if (entity.solidArea.intersects(cObject.solidArea)){
+                            if (cObject.solid == true){
+                                entity.collisionOn = true;
+                            }
+                            if (player == true){
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "down":
+                        entity.solidArea.y += entity.speed;
+                        if (entity.solidArea.intersects(cObject.solidArea)){
+                            if (cObject.solid == true){
+                                entity.collisionOn = true;
+                            }
+                            if (player == true){
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "left":
+                        entity.solidArea.x -= entity.speed;
+                        if (entity.solidArea.intersects(cObject.solidArea)){
+                            if (cObject.solid == true){
+                                entity.collisionOn = true;
+                            }
+                            if (player == true){
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "right":
+                        entity.solidArea.x += entity.speed;
+                        if (entity.solidArea.intersects(cObject.solidArea)){
+                            if (cObject.solid == true){
+                                entity.collisionOn = true;
+                            }
+                            if (player == true){
+                                index = i;
+                            }
+                        }
+                        break;
+
+                }
+                entity.solidArea.x = entity.solidAreaDefaultX;
+                entity.solidArea.y = entity.solidAreaDefaultY;
+                cObject.solidArea.x = cObject.solidAreaDefaultX;
+                cObject.solidArea.y = cObject.solidAreaDefaultY;
+            }
+        }
+
+        return index;
     }
 
 }
