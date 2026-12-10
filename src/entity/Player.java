@@ -14,7 +14,7 @@ public class Player extends Entity{
 
     public final int screenX;
     public final int screenY;
-    int keys = 0;
+    public int keys = 0;
     public Player(GamePanel gp, KeyHandler keyH){
         this.gp = gp;
         this.keyH = keyH;
@@ -78,11 +78,11 @@ public class Player extends Entity{
             else if (keyH.rightPressed){
                 direction = "right";
             }
-            if (keyH.fastForward) {
-                speed = 15;
-            }else {
-                speed = 4;
-            }
+//            if (keyH.fastForward) {
+//                speed = 15;
+//            }else if (speed == 7){
+//
+//            }
 
 
 
@@ -138,19 +138,29 @@ public class Player extends Entity{
             String objName = gp.objs[i].name;
             switch (objName) {
                 case "Key":
+                    gp.playSE(1);
                     keys++;
                     gp.objs[i] = null;
                     System.out.println("Keys: " + keys);
                     break;
                 case "Door":
                     if (keys > 0) {
+                        gp.playSE(3);
                         gp.objs[i] = null;
                         keys--;
                         System.out.println("Keys: " + keys);
                     }
                     break;
+                case "Boots":
+                    gp.playSE(2);
+                    speed += 2;
+                    gp.objs[i] = null;
+                    break;
+
                 case "Chest":
                     break;
+
+
             }
         }
     }

@@ -37,12 +37,21 @@ public class GamePanel extends JPanel implements Runnable{
     final int FPS = 60;
 
 
+
+
+    // SYSTEM
     TileManager tileM = new TileManager(this);
-    Thread gameThread; // To draw the stuff
     KeyHandler keyH = new KeyHandler(); // KeyHandler
+    Sound music = new Sound();
+    Sound se = new Sound();
     public AssetSetter aSetter = new AssetSetter(this);
-    public Player player = new Player(this, keyH);
+    public UI ui = new UI(this);
     public CollisionChecker cChecker = new CollisionChecker(this);
+    Thread gameThread; // To draw the stuff
+
+
+    // ENTITY AND OBJECTS
+    public Player player = new Player(this, keyH);
     public SuperObject objs[] = new SuperObject[10]; // this only means we can display up to 10 objects at the same time
 
     public GamePanel(){
@@ -58,6 +67,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     public void setupGame(){
         aSetter.setObject();
+        playMusic(0);
     }
 
 
@@ -159,14 +169,34 @@ public class GamePanel extends JPanel implements Runnable{
 
         Graphics2D g2 = (Graphics2D) g;
         // Important for the tiles to draw before the player
+        //TILE
         tileM.draw(g2);
 
+        // OBJECTS
         for (SuperObject o: objs) {
             if (o != null) {
                 o.draw(g2, this);
             }
         }
+        // PLAYER
         player.draw(g2);
+        // UI
+        ui.draw(g2);
         g2.dispose(); // good practice to save memory
+    }
+
+    public void playMusic(int i){
+        music.setFile(i);
+        music.play();
+        music.loop();
+    }
+
+    public void stopMusic(){
+        music.stop();
+    }
+
+    public void playSE(int i){
+        se.setFile(i);
+        se.play();
     }
 }
