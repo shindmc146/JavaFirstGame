@@ -131,4 +131,113 @@ public class CollisionChecker {
         return index;
     }
 
+    // NPC OR MONSTER
+    public int checkEntity(Entity entity, Entity[] target){
+        int index = -1;
+
+        for (int i = 0; i < target.length; i++) {
+            Entity tar = target[i];
+            if (tar != null) {
+                // Get entity's solid area position
+                entity.solidArea.x = entity.worldX + entity.solidArea.x;
+                entity.solidArea.y = entity.worldY + entity.solidArea.y;
+
+                // Get the object's solid area position
+
+                tar.solidArea.x = tar.worldX + tar.solidArea.x;
+                tar.solidArea.y = tar.worldY + tar.solidArea.y;
+
+                switch (entity.direction) {
+                    case "up":
+                        entity.solidArea.y -= entity.speed;
+                        if (entity.solidArea.intersects(tar.solidArea)) {
+                           entity.collisionOn = true;
+                            index = i;
+
+                        }
+                        break;
+                    case "down":
+                        entity.solidArea.y += entity.speed;
+                        if (entity.solidArea.intersects(tar.solidArea)) {
+                            entity.collisionOn = true;
+                            index = i;
+                        }
+
+                        break;
+                    case "left":
+                        entity.solidArea.x -= entity.speed;
+                        if (entity.solidArea.intersects(tar.solidArea)) {
+                            entity.collisionOn = true;
+                            index = i;
+                        }
+
+                        break;
+                    case "right":
+                        entity.solidArea.x += entity.speed;
+                        if (entity.solidArea.intersects(tar.solidArea)) {
+                            entity.collisionOn = true;
+                            index = i;
+                        }
+                        break;
+
+                };
+
+                entity.solidArea.x = entity.solidAreaDefaultX;
+                entity.solidArea.y = entity.solidAreaDefaultY;
+                tar.solidArea.x = tar.solidAreaDefaultX;
+                tar.solidArea.y = tar.solidAreaDefaultY;
+            }
+        }
+
+        return index;
+    }
+
+    public void checkPlayer(Entity entity){
+        entity.solidArea.x = entity.worldX + entity.solidArea.x;
+        entity.solidArea.y = entity.worldY + entity.solidArea.y;
+
+        // Get the object's solid area position
+
+        Entity tar = gp.player;
+
+        tar.solidArea.x = tar.worldX + tar.solidArea.x;
+        tar.solidArea.y = tar.worldY + tar.solidArea.y;
+
+        switch (entity.direction) {
+            case "up":
+                entity.solidArea.y -= entity.speed;
+                if (entity.solidArea.intersects(tar.solidArea)) {
+                    entity.collisionOn = true;
+
+                }
+                break;
+            case "down":
+                entity.solidArea.y += entity.speed;
+                if (entity.solidArea.intersects(tar.solidArea)) {
+                    entity.collisionOn = true;
+                }
+
+                break;
+            case "left":
+                entity.solidArea.x -= entity.speed;
+                if (entity.solidArea.intersects(tar.solidArea)) {
+                    entity.collisionOn = true;
+                }
+
+                break;
+            case "right":
+                entity.solidArea.x += entity.speed;
+                if (entity.solidArea.intersects(tar.solidArea)) {
+                    entity.collisionOn = true;
+                }
+                break;
+
+        };
+
+        entity.solidArea.x = entity.solidAreaDefaultX;
+        entity.solidArea.y = entity.solidAreaDefaultY;
+        tar.solidArea.x = tar.solidAreaDefaultX;
+        tar.solidArea.y = tar.solidAreaDefaultY;
+    }
+
 }

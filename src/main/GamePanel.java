@@ -1,5 +1,6 @@
 package main;
 
+import entity.Entity;
 import entity.Player;
 import object.SuperObject;
 import tile.TileManager;
@@ -41,7 +42,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     // SYSTEM
     TileManager tileM = new TileManager(this);
-    KeyHandler keyH = new KeyHandler(); // KeyHandler
+    public KeyHandler keyH = new KeyHandler(this); // KeyHandler
     Sound music = new Sound();
     Sound se = new Sound();
     public AssetSetter aSetter = new AssetSetter(this);
@@ -53,7 +54,12 @@ public class GamePanel extends JPanel implements Runnable{
     // ENTITY AND OBJECTS
     public Player player = new Player(this, keyH);
     public SuperObject objs[] = new SuperObject[10]; // this only means we can display up to 10 objects at the same time
-
+    public Entity npc[] = new Entity[10];
+    // GAME STATE
+    public int gameState;
+    public final int PLAY_STATE = 1;
+    public final int PAUSE_STATE = 2;
+    public final int DIALOGUE_STATE = 3;
     public GamePanel(){
         // Setting the sizes of this class/Jpanel
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -67,7 +73,10 @@ public class GamePanel extends JPanel implements Runnable{
 
     public void setupGame(){
         aSetter.setObject();
+        aSetter.setNPC();
         playMusic(0);
+        stopMusic();
+        gameState = PLAY_STATE;
     }
 
 
@@ -156,18 +165,36 @@ public class GamePanel extends JPanel implements Runnable{
     }
 
     public void update(){
-        player.update();
+        if (gameState == PLAY_STATE) {
+            // PLAYER
+            player.update();
+
+            // NPC
+            for (Entity e: npc){
+                if (e != null) {
+                    e.update();
+                }
+            }
+        }
+        if(gameState == PAUSE_STATE){
+
+        }
 
     }
 
     // Built in method
     public void paintComponent(Graphics g){
-
-
-
         super.paintComponent(g);
-
         Graphics2D g2 = (Graphics2D) g;
+
+
+        //DEBUG
+        long drawStart = 0;
+        if (keyH.checkDrawTime){
+            drawStart = System.nanoTime();
+        }
+
+
         // Important for the tiles to draw before the player
         //TILE
         tileM.draw(g2);
@@ -178,10 +205,30 @@ public class GamePanel extends JPanel implements Runnable{
                 o.draw(g2, this);
             }
         }
+
+        //NPC
+        for (Entity e: npc) {
+            if (e != null) {
+                e.draw(g2);
+            }
+        }
+
         // PLAYER
         player.draw(g2);
         // UI
         ui.draw(g2);
+
+
+        //DEBUG
+        if (keyH.checkDrawTime) {
+            long drawEnd = System.nanoTime();
+            long timePassed = drawEnd - drawStart;
+            g2.setColor(Color.white);
+            g2.drawString("Draw Time: " + timePassed, 10, 100);
+            System.out.println("Draw Time: " + timePassed);
+        }
+
+
         g2.dispose(); // good practice to save memory
     }
 

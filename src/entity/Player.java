@@ -2,6 +2,7 @@ package entity;
 
 import main.GamePanel;
 import main.KeyHandler;
+import main.UtilityTool;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -9,13 +10,15 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class Player extends Entity{
-    GamePanel gp;
     KeyHandler keyH;
 
     public final int screenX;
     public final int screenY;
-    public int keys = 0;
+    int stillCounter = 0;
+
+
     public Player(GamePanel gp, KeyHandler keyH){
+        super(gp);
         this.gp = gp;
         this.keyH = keyH;
 
@@ -42,23 +45,15 @@ public class Player extends Entity{
     }
 
     public void getPlayerImage(){
-        try {
-            up1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_up_1.png"));
-            up2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_up_2.png"));
+        up1 = setup("/player/boy_up_1");
+        up2 = setup("/player/boy_up_2");
+        down1 = setup("/player/boy_down_1");
+        down2 = setup("/player/boy_down_2");
+        left1 = setup("/player/boy_left_1");
+        left2 = setup("/player/boy_left_2");
+        right1 = setup("/player/boy_right_1");
+        right2 = setup("/player/boy_right_2");
 
-            down1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_down_1.png"));
-            down2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_down_2.png"));
-
-            left1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_left_1.png"));
-            left2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_left_2.png"));
-
-            right1 = ImageIO.read(getClass().getResourceAsStream("/player/boy_right_1.png"));
-            right2 = ImageIO.read(getClass().getResourceAsStream("/player/boy_right_2.png"));
-
-
-        }catch (IOException e){
-            e.printStackTrace();
-        }
     }
 
     public void update(){
@@ -93,8 +88,14 @@ public class Player extends Entity{
             // CHECK OBJECT COLLISION
             int objIndex = gp.cChecker.checkObject(this, true);
             objEvent(objIndex);
+
+            // CHECK NPC COLLISION
+            int npcIndex = gp.cChecker.checkEntity(this, gp.npc);
+            interactNPC(npcIndex);
+
+
             // IF COLLISION IS FALSE THE PLAYER CAN MOVE
-            if (collisionOn == false) {
+            if (!collisionOn) {
                 switch (direction) {
                     case "up":
                         worldY -= speed;
@@ -123,6 +124,13 @@ public class Player extends Entity{
                 spriteCounter = 0;
             }
 
+        }else {
+            stillCounter++;
+            if (stillCounter == 20){
+                spriteNum = 1;
+                stillCounter = 0;
+            }
+
         }
         // In Java the upper left corner is X=0 Y=0
 
@@ -133,35 +141,20 @@ public class Player extends Entity{
 
     }
 
+    private void interactNPC(int i) {
+        if (i != -1) {
+
+            if (gp.keyH.enterPressed) {
+                gp.gameState = gp.DIALOGUE_STATE;
+                gp.npc[i].speak();
+            }
+
+        }
+        gp.keyH.enterPressed = false;
+    }
+
     public void objEvent(int i){
         if (i != -1) {
-            String objName = gp.objs[i].name;
-            switch (objName) {
-                case "Key":
-                    gp.playSE(1);
-                    keys++;
-                    gp.objs[i] = null;
-                    System.out.println("Keys: " + keys);
-                    break;
-                case "Door":
-                    if (keys > 0) {
-                        gp.playSE(3);
-                        gp.objs[i] = null;
-                        keys--;
-                        System.out.println("Keys: " + keys);
-                    }
-                    break;
-                case "Boots":
-                    gp.playSE(2);
-                    speed += 2;
-                    gp.objs[i] = null;
-                    break;
-
-                case "Chest":
-                    break;
-
-
-            }
         }
     }
 
@@ -207,8 +200,9 @@ public class Player extends Entity{
                 break;
         };
 
-        g2.drawImage(image,screenX,screenY,gp.tileSize,gp.tileSize,null);
-        //g2.fillRect(screenX + solidArea.x,screenY + solidArea.y,solidArea.width,solidArea.height);
+        g2.drawImage(image,screenX,screenY,null);
+        g2.setColor(Color.red);
+        g2.drawRect(screenX+solidArea.x, screenY + solidArea.y, solidArea.width, solidArea.height);
     }
 
 
